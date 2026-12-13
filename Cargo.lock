@@ -480,7 +480,7 @@ checksum = "2c8b868b0beda74eed5cec89b434ab775ebd8c70532bd573fcd1f399fc780555"
 
 [[package]]
 name = "mago_fmt"
-version = "1.44.0"
+version = "1.66.2"
 dependencies = [
  "mago-allocator",
  "mago-formatter",
