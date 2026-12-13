@@ -4,11 +4,12 @@ import { glob, readFile } from "node:fs/promises";
 import { dirname, join, basename } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { getPhpVersion, parseSettings } from "../test_utils/index.js";
+import { createPhpVersionResolver, parseSettings } from "../test_utils/index.js";
 
 import { createConfig, format, format_with_version, releaseConfig } from "../pkg/mago_fmt_node.js";
 
 const project_root = fileURLToPath(import.meta.resolve("../"));
+const getPhpVersion = createPhpVersionResolver(await readFile(join(project_root, "tests/mod.rs"), "utf-8"));
 
 for await (const input_path of glob("tests/cases/**/before.php", {
 	cwd: project_root,

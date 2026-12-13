@@ -1,19 +1,15 @@
 /**
- * Select the fixture's PHP version, matching tests/mod.rs (PHP 8.4 by default).
- * @param {string} caseName
- * @returns {string}
+ * Match the PHP versions declared by test_case! in tests/mod.rs.
+ * @param {string} runner
+ * @returns {(caseName: string) => string}
  */
-export function getPhpVersion(caseName) {
-	if (caseName === "comment_placement_grouping_parens") {
-		return "8.5";
+export function createPhpVersionResolver(runner) {
+	const versions = new Map();
+	const pattern = /^test_case!\(\s*(\w+)\s*,\s*PHPVersion::PHP(\d)(\d)\s*,?\s*\);/gm;
+	for (const [, name, major, minor] of runner.matchAll(pattern)) {
+		versions.set(name, major + "." + minor);
 	}
-
-	const match = /^php(\d)(\d)_/.exec(caseName);
-	if (match) {
-		return `${match[1]}.${match[2]}`;
-	}
-
-	return "8.4";
+	return (caseName) => versions.get(caseName) ?? "8.4";
 }
 
 /**
@@ -45,22 +41,19 @@ function toEnumKebabCase(str) {
 export function parseSettings(content) {
 	const trimmed = content.trim();
 
-	// Handle preset format: "mago_formatter::presets::FormatterPreset::Drupal.settings()"
-	const presetMatch = trimmed.match(/^mago_formatter::presets::FormatterPreset::(\w+)\.settings\(\)$/);
-	if (presetMatch) {
-		return { preset: presetMatch[1].toLowerCase() };
-	}
+	// A fixture can use a preset directly or inherit it with Rust's struct update syntax.
+	const preset = trimmed.match(/(?:^|\.\.)\s*mago_formatter::presets::FormatterPreset::(\w+)\.settings\(\)/);
+	const json = preset ? { preset: preset[1].toLowerCase() } : {};
 
 	const openBrace = trimmed.indexOf("{");
 	const closeBrace = trimmed.lastIndexOf("}");
 
 	if (openBrace === -1 || closeBrace === -1 || closeBrace <= openBrace) {
-		return {};
+		return json;
 	}
 
 	const body = trimmed.slice(openBrace + 1, closeBrace);
 	const parts = body.split(",");
-	const json = {};
 
 	for (const part of parts) {
 		let partTrimmed = part.trim();

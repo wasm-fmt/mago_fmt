@@ -2,11 +2,12 @@
 import { assertEquals } from "jsr:@std/assert@1.0.16";
 import { expandGlob } from "jsr:@std/fs@1.0.21";
 import { basename, dirname, fromFileUrl, join } from "jsr:@std/path@1.1.4";
-import { getPhpVersion, parseSettings } from "../test_utils/index.js";
+import { createPhpVersionResolver, parseSettings } from "../test_utils/index.js";
 
 import { format_with_version } from "../pkg/mago_fmt_esm.js";
 
 const project_root = fromFileUrl(import.meta.resolve("../"));
+const getPhpVersion = createPhpVersionResolver(await Deno.readTextFile(join(project_root, "tests/mod.rs")));
 
 for await (const { path: input_path } of expandGlob("tests/cases/*/before.php", { root: project_root })) {
 	const case_path = dirname(input_path);

@@ -2,13 +2,14 @@
 import { Glob } from "bun";
 import { expect, test } from "bun:test";
 import { basename, dirname, join } from "node:path";
-import { getPhpVersion, parseSettings } from "../test_utils/index.js";
+import { createPhpVersionResolver, parseSettings } from "../test_utils/index.js";
 
 import init, { format_with_version } from "../pkg/mago_fmt_web";
 
 await init();
 
 const project_root = Bun.fileURLToPath(import.meta.resolve("../"));
+const getPhpVersion = createPhpVersionResolver(await Bun.file(join(project_root, "tests/mod.rs")).text());
 
 const glob = new Glob("tests/cases/*/before.php");
 
