@@ -1,13 +1,14 @@
 {
 	"$schema": "https://jsr.io/schema/config-file.v1.json",
 	"name": "@fmt/mago-fmt",
-	"version": "1.44.0",
+	"version": "1.66.2",
 	"exports": {
 		".": "./mago_fmt.js",
 		"./esm": "./mago_fmt_esm.js",
 		"./node": "./mago_fmt_node.js",
 		"./bundler": "./mago_fmt.js",
-		"./web": "./mago_fmt_web.js"
+		"./web": "./mago_fmt_web.js",
+		"./factory": "./mago_fmt_factory.js"
 	},
 	"publish": {
 		"include": [
@@ -21,5 +22,5 @@
 			"!*"
 		]
 	},
-	"license": "MIT OR Apache-2.0"
+	"license": "MIT"
 }
